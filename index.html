@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11111b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>AI Anime Studio</title>
+<style>
+:root{--bg:#101018;--panel:#1a1a27;--panel2:#222235;--text:#f7f5ff;--muted:#aaa8bd;--accent:#a78bfa;--accent2:#67e8f9;--line:#343348}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#33245b 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px 18px 16px;max-width:980px;margin:auto} .brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#a78bfa,#67e8f9);display:grid;place-items:center;color:#111;font-size:23px;font-weight:900}
+h1{font-size:24px;margin:0;letter-spacing:-.6px}header p{color:var(--muted);margin:7px 0 0}
+main{max-width:980px;margin:auto;padding:0 14px 40px}.tabs{display:flex;gap:8px;margin:10px 0 16px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 14px;border-radius:12px;font-weight:700}.tab.active{background:#30264b;border-color:#8166c7;color:white}
+.card{background:linear-gradient(180deg,#1d1d2c,#171722);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 12px 35px #0002}
+h2{font-size:17px;margin:0 0 13px}label{display:block;color:#dedbec;font-weight:650;margin:13px 0 6px}
+textarea,input,select{width:100%;border:1px solid var(--line);border-radius:12px;background:#11111b;color:var(--text);padding:12px;font:inherit;outline:none}
+textarea{min-height:112px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:12px;color:var(--muted);margin:6px 0}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}button{border:0;border-radius:12px;padding:12px 15px;font:700 14px system-ui;cursor:pointer}.primary{background:linear-gradient(110deg,#a78bfa,#67e8f9);color:#171321;flex:1}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.result{white-space:pre-wrap;background:#10101a;border:1px dashed #5d527e;border-radius:12px;padding:13px;color:#e9e3ff;min-height:80px;overflow-wrap:anywhere}
+.notice{border-left:3px solid var(--accent2);padding:10px 12px;background:#14232a;border-radius:8px;color:#d9faff;font-size:13px}
+.history-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px;background:#14141f}.history-item p{margin:5px 0;color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(min-width:700px){.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.card{margin-bottom:14px}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">✦</div><div><h1>AI Anime Studio</h1><div style="color:#c7b8ff;font-size:12px;font-weight:700;letter-spacing:1.5px">IMAGINE · CREATE · ANIMATE</div></div></div>
+ <p>Create cinematic anime concepts and prepare prompts for image or video AI.</p>
+</header>
+<main>
+ <div class="tabs"><button class="tab active" id="imageTab" onclick="setMode('image')">✧ Image</button><button class="tab" id="videoTab" onclick="setMode('video')">▶ Video</button></div>
+ <div class="layout">
+  <section class="card">
+   <h2 id="formTitle">Create an anime image</h2>
+   <label for="subject">What do you want to create?</label>
+   <textarea id="subject" placeholder="Example: A brave young anime warrior standing on a rooftop above Tokyo at night, wind moving their coat..."></textarea>
+   <div class="grid">
+    <div><label for="style">Visual style</label><select id="style"><option>Cinematic realistic anime</option><option>Japanese feature-film anime</option><option>Detailed 3D anime</option><option>Dark fantasy anime</option><option>Science-fiction anime</option></select></div>
+    <div><label for="mood">Mood</label><select id="mood"><option>Epic and atmospheric</option><option>Peaceful and dreamy</option><option>Dark and dramatic</option><option>Romantic and warm</option><option>Action-packed</option></select></div>
+   </div>
+   <div class="grid">
+    <div><label for="shot">Camera / framing</label><select id="shot"><option>Wide cinematic shot</option><option>Full-body character shot</option><option>Close-up portrait</option><option>Dynamic action shot</option><option>Establishing environment shot</option></select></div>
+    <div><label for="quality">Image detail</label><select id="quality"><option>High-detail, 4K-ready prompt</option><option>Ultra-detailed textures and lighting</option><option>Clean composition, sharp details</option></select></div>
+   </div>
+   <div id="videoOptions" hidden>
+    <div class="grid">
+     <div><label for="duration">Clip length</label><select id="duration"><option>5 seconds</option><option>8 seconds</option><option>10 seconds</option></select></div>
+     <div><label for="motion">Motion</label><select id="motion"><option>Slow cinematic camera movement</option><option>Character walking naturally</option><option>Hair and clothing moving in wind</option><option>Fast anime action movement</option><option>Gentle facial expression change</option></select></div>
+    </div>
+   </div>
+   <div class="actions"><button class="primary" onclick="makePrompt()">✦ Generate my prompt</button><button class="secondary" onclick="clearForm()">Clear</button></div>
+   <p class="hint">This version prepares prompts. For an image, use PixAI. For a video, switch to Video, create and copy the motion prompt, open Wan2.Video, upload your anime image and paste the prompt. External services have their own limits and terms.</p>
+  </section>
+  <section>
+   <div class="card">
+    <h2>Your AI prompt</h2>
+    <div class="result" id="result">Your finished prompt will appear here. Describe your scene and tap “Generate my prompt”.</div>
+    <div class="actions"><button class="primary" onclick="copyPrompt()">Copy prompt</button><button class="secondary" onclick="savePrompt()">Save</button><a class="secondary" href="https://pixai.art/generator/image" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open PixAI generator ↗</a><a class="secondary" href="https://wan2.video/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open free video generator ↗</a></div>
+    <p class="hint" id="status" aria-live="polite"></p>
+   </div>
+   <div class="card">
+    <h2>Saved creations</h2>
+    <div id="history"><p class="hint">Your saved prompts will appear here on this device.</p></div>
+   </div>
+   <div class="card">
+    <h2>Next upgrade</h2>
+    <div class="notice">For images, copy your prompt and open PixAI. For video, switch to Video, generate a motion prompt, copy it, then open Wan2.Video and upload your anime image. The video is generated on that external service, not inside this prototype; public GPU queues and limits may apply.</div>
+   </div>
+  </section>
+ </div>
+ <footer>AI Anime Studio · Prototype 1.0 · Your saved prompts stay in this browser.</footer>
+</main>
+<script>
+let mode='image', currentPrompt='';
+function setMode(m){mode=m;document.getElementById('imageTab').classList.toggle('active',m==='image');document.getElementById('videoTab').classList.toggle('active',m==='video');document.getElementById('videoOptions').hidden=m!=='video';document.getElementById('formTitle').textContent=m==='image'?'Create an anime image':'Create an anime video prompt';}
+function makePrompt(){
+ const subject=document.getElementById('subject').value.trim();
+ if(!subject){document.getElementById('status').textContent='Please describe your character or scene first.';return;}
+ const style=document.getElementById('style').value,mood=document.getElementById('mood').value,shot=document.getElementById('shot').value,quality=document.getElementById('quality').value;
+ currentPrompt=mode==='image'
+ ? `${style}. Scene: ${subject}. Mood: ${mood}. Composition: ${shot}. Visual quality: ${quality}, carefully composed frame, expressive character design, detailed environment, cinematic lighting, atmospheric depth, refined color grading, crisp linework and textures.`
+ : `${style} animated video. Scene: ${subject}. Mood: ${mood}. Camera: ${shot}. Motion: ${document.getElementById('motion').value}. Duration: ${document.getElementById('duration').value}. Maintain consistent character design, natural movement, coherent anatomy, cinematic lighting, detailed background, smooth motion and a clear beginning and ending.`;
+ document.getElementById('result').textContent=currentPrompt;
+ document.getElementById('status').textContent='Prompt created. Copy it into an AI image or video generator.';
+}
+async function copyPrompt(){if(!currentPrompt){document.getElementById('status').textContent='Generate a prompt first.';return;}try{await navigator.clipboard.writeText(currentPrompt);document.getElementById('status').textContent='Copied to clipboard!';}catch(e){document.getElementById('status').textContent='Select and copy the prompt manually.';}}
+function savePrompt(){if(!currentPrompt){document.getElementById('status').textContent='Generate a prompt first.';return;}let items=JSON.parse(localStorage.getItem('animeStudioPrompts')||'[]');items.unshift({mode,prompt:currentPrompt,date:new Date().toLocaleString()});items=items.slice(0,20);localStorage.setItem('animeStudioPrompts',JSON.stringify(items));renderHistory();document.getElementById('status').textContent='Saved on this device.';}
+function renderHistory(){let items=JSON.parse(localStorage.getItem('animeStudioPrompts')||'[]');let el=document.getElementById('history');el.innerHTML='';if(!items.length){el.innerHTML='<p class="hint">Your saved prompts will appear here on this device.</p>';return;}items.forEach((x,i)=>{let d=document.createElement('div');d.className='history-item';let b=document.createElement('strong');b.textContent=(x.mode==='image'?'✧ Image · ':'▶ Video · ')+x.date;let p=document.createElement('p');p.textContent=x.prompt;let btn=document.createElement('button');btn.className='secondary';btn.textContent='Use this prompt';btn.onclick=()=>{currentPrompt=x.prompt;document.getElementById('result').textContent=x.prompt;document.getElementById('status').textContent='Saved prompt loaded.';};d.append(b,p,btn);el.append(d);});}
+function clearForm(){document.getElementById('subject').value='';document.getElementById('result').textContent='Your finished prompt will appear here.';currentPrompt='';document.getElementById('status').textContent='';}
+renderHistory();
+</script>
+<script>
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }
+</script>
+</body>
+</html>
